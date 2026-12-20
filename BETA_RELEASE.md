@@ -19,7 +19,7 @@
 - Static and syntax tests passed locally (7 Node and 15 Python tests).
 - Supabase migration rollback dry run succeeded. Live permission verification confirmed report RLS, anon denial, reporter identity cannot be forged, participant message body remains insertable but cannot be updated, read receipts cannot be forged on insert, listing contact RPC is signed-in only.
 - Transactional authenticated checks confirmed a reporter could view their own report and an unrelated non-admin member could not; all test reports rolled back.
-- Browser test cases added for mobile discovery, owner onboarding, and authenticated reporting. Local browser executable unavailable; run repository Playwright CI before declaring front-end end-to-end verification complete.
+- The Kavoltri Playwright browser and static CI jobs passed on GitHub, including mobile discovery, owner onboarding, and authenticated reporting with mocked backend data. A legacy gallery test fixture was updated to supply verified email and required acknowledgments rather than weakening the app safeguards. Live end-to-end authentication remains to be verified.
 
 ## Before public launch
 - Resolve legal draft 0.2, full renter acknowledgment/version storage, entity/contact details, privacy and account deletion policy, state/category review.
