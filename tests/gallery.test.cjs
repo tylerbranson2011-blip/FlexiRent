@@ -8,13 +8,13 @@ const { chromium } = require("playwright");
 function mockSupabase() {
   const photo = (listing_id, position) => ({ listing_id, position, image_url: `https://photos.test/${listing_id}-${position}.png` });
   const item = (id, status, owner_id = "owner", image_url = `https://photos.test/${id}-0.png`) => ({
-    id, status, owner_id, image_url, title: `Rental ${id}`, category: "truck", city: "Louisville", state: "KY",
+    id, status, owner_id, image_url, title: `Rental ${id}`, category: "trailer", city: "Louisville", state: "KY",
     price_per_day: 40, description: "Test rental", created_at: id
   });
   window.testDB = {
     listings: [item("multi", "published"), item("legacy", "published"), item("empty", "published", "owner", null), item("draft", "draft"), item("other", "draft", "other-owner")],
     listing_photos: [photo("multi", 2), photo("multi", 0), photo("multi", 1), photo("draft", 1), photo("draft", 0)],
-    queries: [], uploads: [], user: { id: "owner", email: "owner@example.test" }, callbacks: [], failPhotos: false, delayPhotos: false
+    queries: [], uploads: [], user: { id: "owner", email: "owner@example.test", email_confirmed_at: "2026-01-01T00:00:00Z" }, callbacks: [], failPhotos: false, delayPhotos: false
   };
   const db = window.testDB;
   const client = {
@@ -154,9 +154,10 @@ async function main() {
       // The existing multi-file upload still saves a private draft and ordered photo rows.
       await page.locator("#listBottom").click();
       for (const [id, value] of Object.entries({ rentalTitle: "New rental", rentalDescription: "Description", rentalCity: "Louisville", rentalState: "KY", rentalPrice: "45" })) await page.locator(`#${id}`).fill(value);
+      for (const cert of await page.locator(".owner-cert").all()) await cert.check();
       await page.locator("#rentalPhoto").setInputFiles([0, 1].map(i => ({ name: `photo${i}.png`, mimeType: "image/png", buffer: Buffer.from("photo") })));
       await page.locator("#listingSubmit").click();
-      await page.waitForFunction(() => document.querySelector("#listingMessage").textContent === "Listing saved successfully!");
+      await page.waitForFunction(() => document.querySelector("#listingMessage").textContent.startsWith("Draft saved."));
       const saved = await page.evaluate(() => ({ listing: testDB.listings.at(-1), photos: testDB.listing_photos.slice(-2), uploads: testDB.uploads }));
       assert.equal(saved.listing.status, "draft");
       assert.equal(saved.listing.owner_id, "owner");
