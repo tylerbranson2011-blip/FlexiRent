@@ -48,8 +48,9 @@ class PreviewTests(unittest.TestCase):
             self.assertIn(required, self.parser.ids)
         self.assertIn('input.required=true', self.html)
         self.assertIn('textContent=statement', self.html)
-    def test_demo_report_is_not_transmitted(self):
-        self.assertIn("Sample report validated locally. No report was filed or saved.", self.html)
+    def test_private_report_submission(self):
+        self.assertIn('ownerDraftRequest("kavoltri_reports"', self.html)
+        self.assertIn("Report sent privately to the Kavoltri administrator", self.html)
         for reason in ("fraud", "unsafe", "harassment", "misleading", "other"):
             self.assertIn(f'value="{reason}"', self.html)
     def test_demo_inquiry_is_not_transmitted(self):
